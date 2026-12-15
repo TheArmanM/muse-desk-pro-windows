@@ -25,9 +25,14 @@ export function DashboardPage(props: {
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 p-6">
-      <h2 className="text-2xl font-semibold">
-        {t('greeting', { name: settings?.displayName ?? '' })}
-      </h2>
+      <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+        <h2 className="text-2xl font-semibold">
+          {t('greeting', { name: settings?.displayName ?? '' })}
+        </h2>
+        <p className="mt-1 text-sm text-[var(--color-muted)]">
+          {new Intl.DateTimeFormat(i18n.language, { dateStyle: 'full' }).format(new Date())}
+        </p>
+      </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <SummaryCard label={t('totalAccounts')} value={String(accounts.length)} />

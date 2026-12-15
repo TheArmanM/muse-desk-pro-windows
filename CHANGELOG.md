@@ -3,6 +3,13 @@
 Semua perubahan penting Muse Deck Pro dicatat di sini.
 Format mengikuti Keep a Changelog; versi mengikuti Semantic Versioning.
 
+## [0.1.9] - 2026-12-15
+
+### Diubah
+
+- Sapaan dasbor kini tampil sebagai kartu tersendiri dengan tanggal
+  hari ini, agar posisinya jelas.
+
 ## [0.1.8] - 2026-12-15
 
 ### Diperbaiki
