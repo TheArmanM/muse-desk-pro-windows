@@ -293,6 +293,13 @@ async function start(): Promise<void> {
       }) as unknown as ManagedView;
     },
     homeUrl,
+    getContentSize: () => {
+      if (!mainWindow || mainWindow.isDestroyed()) {
+        return null;
+      }
+      const [width = 0, height = 0] = mainWindow.getContentSize();
+      return { width, height };
+    },
     logger,
     getHibernateAfterMinutes: () => settings.get().hibernateAfterMinutes,
     getZoomFactor: (accountId) => accounts.getById(accountId)?.zoomFactor ?? 1,

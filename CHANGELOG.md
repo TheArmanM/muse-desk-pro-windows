@@ -3,6 +3,14 @@
 Semua perubahan penting Muse Deck Pro dicatat di sini.
 Format mengikuti Keep a Changelog; versi mengikuti Semantic Versioning.
 
+## [0.1.5] - 2026-12-15
+
+### Diperbaiki
+
+- Bounds view native dijepit ke ukuran area konten jendela di main
+  process, agar sisi kanan halaman tidak terpotong bila bounds dari
+  renderer sesaat lebih besar dari jendela.
+
 ## [0.1.4] - 2026-12-15
 
 ### Diperbaiki

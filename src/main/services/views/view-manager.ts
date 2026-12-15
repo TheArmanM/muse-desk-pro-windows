@@ -54,6 +54,8 @@ export interface ViewManagerDependencies {
   /** Akun selesai bekerja (working -> idle). */
   onFinished?: (accountId: string) => void;
   isWindowVisible?: () => boolean;
+  /** Ukuran area konten jendela; bounds view tidak boleh melewatinya. */
+  getContentSize?: () => { width: number; height: number } | null;
 }
 
 interface ViewEntry {
@@ -165,7 +167,17 @@ export class ViewManager {
 
   /** Bounds dari renderer; satu-satunya sumber kebenaran posisi view. */
   setBounds(bounds: ViewBounds): void {
-    this.bounds = bounds;
+    const content = this.deps.getContentSize?.() ?? null;
+    const clamped: ViewBounds = content
+      ? {
+          x: Math.min(Math.max(0, bounds.x), Math.max(0, content.width - 1)),
+          y: Math.min(Math.max(0, bounds.y), Math.max(0, content.height - 1)),
+          width: Math.max(0, Math.min(bounds.width, content.width - bounds.x)),
+          height: Math.max(0, Math.min(bounds.height, content.height - bounds.y)),
+        }
+      : bounds;
+    this.bounds = clamped;
+    bounds = clamped;
     const active = this.activeEntry();
     if (active?.view && !this.overlayOpen) {
       active.view.setBounds(bounds);
