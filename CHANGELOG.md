@@ -3,6 +3,20 @@
 Semua perubahan penting Muse Deck Pro dicatat di sini.
 Format mengikuti Keep a Changelog; versi mengikuti Semantic Versioning.
 
+## [0.1.1] - 2026-12-15
+
+### Diperbaiki
+
+- Zoom shell dikunci 100% dan menu bawaan Electron dimatikan, agar
+  Ctrl+plus/minus/0 hanya men-zoom halaman Muse dan bounds view native
+  tidak bergeser.
+- Subdomain `*.muse.ai` serta domain login Meta
+  (`accounts.meta.com`, `www.facebook.com`, `www.instagram.com`)
+  diizinkan di view; host yang diblokir kini ditampilkan di banner.
+- Bounds view dikirim ulang setelah transisi lebar sidebar selesai.
+- Dependensi `tar` dan `node-gyp` di-override ke versi aman dan
+  kompatibel; akhir baris dipaku LF lewat `.gitattributes`.
+
 ## [Belum dirilis]
 
 ### Diperbaiki
