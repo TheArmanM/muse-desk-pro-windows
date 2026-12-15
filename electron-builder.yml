@@ -16,6 +16,7 @@ publish:
   provider: github
   owner: TheArmanM
   repo: muse-desk-pro-windows
+  releaseType: release
 asarUnpack:
   - '**/node_modules/better-sqlite3/**'
 # Fuses diterapkan electron-builder sebelum penandatanganan, sehingga
