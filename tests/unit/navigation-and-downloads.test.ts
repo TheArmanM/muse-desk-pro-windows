@@ -40,6 +40,24 @@ describe('decideNavigation', () => {
     expect(decideNavigation('::rusak', home)).toEqual({ action: 'deny' });
   });
 
+  it('host pelacak dikenal ditolak diam-diam, bukan dibuka eksternal', () => {
+    expect(decideNavigation('https://12919106.fls.doubleclick.net/activityi;src=1', home)).toEqual({
+      action: 'deny-silent',
+    });
+    expect(decideNavigation('https://www.googletagmanager.com/gtm.js', home)).toEqual({
+      action: 'deny-silent',
+    });
+    expect(decideNavigation('http://connect.facebook.net/en_US/fbevents.js', home)).toEqual({
+      action: 'deny-silent',
+    });
+    expect(isRedirectAllowed('https://12919106.fls.doubleclick.net/', home)).toBe(false);
+    // Domain mirip pelacak bukan pelacak: tetap jalur eksternal biasa.
+    expect(decideNavigation('https://doubleclick.net.evil.example/', home).action).toBe(
+      'open-external',
+    );
+    expect(decideNavigation('https://evil-doubleclick.net/', home).action).toBe('open-external');
+  });
+
   it('fixture loopback untuk tes diizinkan', () => {
     expect(decideNavigation('http://127.0.0.1:4173/chat', 'http://127.0.0.1:4173/')).toEqual({
       action: 'allow',

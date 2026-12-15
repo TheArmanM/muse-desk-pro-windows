@@ -16,12 +16,39 @@ export const ALLOWED_VIEW_HOSTS: readonly { host: string; reason: string }[] = [
   { host: 'www.instagram.com', reason: 'Login lewat Instagram (perlu diverifikasi)' },
 ];
 
+/**
+ * Host iklan/pelacakan murni yang kadang dipanggil halaman Muse/Meta
+ * (mis. piksel Floodlight DoubleClick). Host ini bukan bagian login dan
+ * tidak pernah jadi tujuan navigasi pengguna, jadi diblokir diam-diam:
+ * tanpa banner peringatan dan tanpa dibuka di browser sistem.
+ */
+const TRACKER_HOST_SUFFIXES: readonly string[] = [
+  'doubleclick.net',
+  'googlesyndication.com',
+  'googleadservices.com',
+  'googletagmanager.com',
+  'google-analytics.com',
+  'connect.facebook.net',
+  'bat.bing.com',
+  'clarity.ms',
+];
+
+export function isKnownTrackerHost(hostname: string): boolean {
+  return TRACKER_HOST_SUFFIXES.some(
+    (suffix) => hostname === suffix || hostname.endsWith(`.${suffix}`),
+  );
+}
+
 export type NavigationDecision =
-  { action: 'allow' } | { action: 'open-external'; url: string } | { action: 'deny' };
+  | { action: 'allow' }
+  | { action: 'open-external'; url: string }
+  | { action: 'deny' }
+  | { action: 'deny-silent' };
 
 /**
  * Memutuskan navigasi di dalam view akun.
  * - https ke host allowlist (atau host beranda fixture saat tes): izinkan.
+ * - Host pelacak dikenal: tolak diam-diam, jangan ganggu pengguna.
  * - http/https ke host lain: buka di browser sistem, jangan muat di view.
  * - Skema lain (file, javascript, data, dan sebagainya): tolak.
  */
@@ -49,6 +76,10 @@ export function decideNavigation(rawUrl: string, homeUrl: string): NavigationDec
     (parsed.hostname === 'localhost' ||
       parsed.hostname === '127.0.0.1' ||
       parsed.hostname === '::1');
+
+  if (isKnownTrackerHost(parsed.hostname)) {
+    return { action: 'deny-silent' };
+  }
 
   if (parsed.protocol === 'http:' && !isLoopbackFixture) {
     return { action: 'open-external', url: parsed.toString() };

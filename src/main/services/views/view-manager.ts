@@ -407,6 +407,16 @@ export class ViewManager {
         return;
       }
       const decision = decideNavigation(url, this.deps.homeUrl);
+      if (decision.action === 'deny-silent') {
+        // Pelacak dikenal (mis. DoubleClick): blokir tanpa banner dan
+        // tanpa membuka browser sistem; ini bukan bagian login.
+        (event as { preventDefault: () => void }).preventDefault();
+        this.deps.logger.info('Navigasi pelacak diblokir diam-diam', {
+          accountId: entry.accountId,
+          host: hostOf(url),
+        });
+        return;
+      }
       if (decision.action !== 'allow') {
         (event as { preventDefault: () => void }).preventDefault();
         entry.blockedHost = hostOf(url);
@@ -422,6 +432,17 @@ export class ViewManager {
     });
 
     webContents.on('will-redirect', (event, url) => {
+      if (
+        typeof url === 'string' &&
+        decideNavigation(url, this.deps.homeUrl).action === 'deny-silent'
+      ) {
+        (event as { preventDefault: () => void }).preventDefault();
+        this.deps.logger.info('Redirect pelacak diblokir diam-diam', {
+          accountId: entry.accountId,
+          host: hostOf(url),
+        });
+        return;
+      }
       if (typeof url !== 'string' || !isRedirectAllowed(url, this.deps.homeUrl)) {
         (event as { preventDefault: () => void }).preventDefault();
         entry.blockedHost = typeof url === 'string' ? hostOf(url) : null;

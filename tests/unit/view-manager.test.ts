@@ -209,6 +209,27 @@ describe('ViewManager', () => {
     expect(openExternal).toHaveBeenCalledWith('https://contoh.example/');
   });
 
+  it('pelacak dikenal diblokir diam-diam tanpa banner dan tanpa browser eksternal', () => {
+    const { manager, created, openExternal } = setup();
+    manager.select(ACCOUNT_A);
+    const view = created[0]!;
+    const tracker = 'https://12919106.fls.doubleclick.net/activityi;src=1';
+
+    const preventNavigate = vi.fn();
+    view.listeners.get('will-navigate')?.({ preventDefault: preventNavigate }, tracker);
+    expect(preventNavigate).toHaveBeenCalled();
+    expect(openExternal).not.toHaveBeenCalled();
+    expect(manager.getState(ACCOUNT_A).blockedHost).toBeNull();
+
+    const preventRedirect = vi.fn();
+    view.listeners.get('will-redirect')?.({ preventDefault: preventRedirect }, tracker);
+    expect(preventRedirect).toHaveBeenCalled();
+    expect(manager.getState(ACCOUNT_A).blockedHost).toBeNull();
+
+    expect(view.windowOpenHandler?.({ url: tracker })).toEqual({ action: 'deny' });
+    expect(openExternal).not.toHaveBeenCalled();
+  });
+
   it('pintasan Ctrl+angka dan zoom dari dalam view', () => {
     const { manager, created, emitShortcut, persistZoom } = setup();
     manager.select(ACCOUNT_A);
