@@ -3,6 +3,15 @@
 Semua perubahan penting Muse Deck Pro dicatat di sini.
 Format mengikuti Keep a Changelog; versi mengikuti Semantic Versioning.
 
+## [0.1.4] - 2026-12-15
+
+### Diperbaiki
+
+- `artifactName` installer dipaku tanpa spasi
+  (`Muse-Deck-Pro-Setup-<versi>.exe`); sebelumnya GitHub mengubah spasi
+  nama file menjadi titik saat unggah sehingga URL di `latest.yml`
+  mengembalikan 404 dan auto-update gagal.
+
 ## [0.1.3] - 2026-12-15
 
 ### Diperbaiki

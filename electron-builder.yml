@@ -1,5 +1,8 @@
 appId: id.musedeck.pro
 productName: Muse Deck Pro
+# Nama artefak tanpa spasi: GitHub mengubah spasi jadi titik saat unggah
+# manual, sehingga URL di latest.yml tidak cocok dan update 404.
+artifactName: Muse-Deck-Pro-Setup-${version}.${ext}
 asar: true
 directories:
   output: dist
