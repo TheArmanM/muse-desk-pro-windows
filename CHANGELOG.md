@@ -3,6 +3,16 @@
 Semua perubahan penting Muse Deck Pro dicatat di sini.
 Format mengikuti Keep a Changelog; versi mengikuti Semantic Versioning.
 
+## [0.1.6] - 2026-12-15
+
+### Diperbaiki
+
+- Kepala sidebar yang diciutkan kini menumpuk vertikal; tombol
+  buka/tutup sidebar tidak lagi menimpa judul halaman pada jendela
+  sempit. Audit visual dasbor, chat, monitor, pengaturan, dan palet
+  perintah pada lebar 1280 dan 760 px tidak menemukan tumpang tindih
+  lain.
+
 ## [0.1.5] - 2026-12-15
 
 ### Diperbaiki

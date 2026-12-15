@@ -339,7 +339,11 @@ export function App(): React.JSX.Element {
           width: sidebarCollapsed ? 'var(--sidebar-width-collapsed)' : 'var(--sidebar-width)',
         }}
       >
-        <div className="flex items-center gap-3 border-b border-[var(--color-border)] p-3">
+        <div
+          className={`flex border-b border-[var(--color-border)] p-3 ${
+            sidebarCollapsed ? 'flex-col items-center gap-2' : 'items-center gap-3'
+          }`}
+        >
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-accent)] text-white">
             <Layers aria-hidden="true" size={20} />
           </span>
