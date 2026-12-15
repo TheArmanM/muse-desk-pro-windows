@@ -3,6 +3,13 @@
 Semua perubahan penting Muse Deck Pro dicatat di sini.
 Format mengikuti Keep a Changelog; versi mengikuti Semantic Versioning.
 
+## [0.1.10] - 2026-12-15
+
+### Diperbaiki
+
+- Tes unit untuk penjepitan bounds view; cakupan cabang kembali di
+  atas ambang 80% (sebelumnya 79,96% dan menggagalkan rilis).
+
 ## [0.1.9] - 2026-12-15
 
 ### Diubah

@@ -68,7 +68,10 @@ function createFakeView(): FakeView {
   return view;
 }
 
-function setup(hibernateMinutes: number | null = 15) {
+function setup(
+  hibernateMinutes: number | null = 15,
+  contentSize: { width: number; height: number } | null = null,
+) {
   const created: FakeView[] = [];
   const host = { addChildView: vi.fn(), removeChildView: vi.fn() };
   const emitState = vi.fn();
@@ -91,6 +94,7 @@ function setup(hibernateMinutes: number | null = 15) {
     emitState,
     emitShortcutSwitchAccount: emitShortcut,
     openExternal,
+    getContentSize: () => contentSize,
   });
   return { manager, created, host, emitState, emitShortcut, openExternal, persistZoom };
 }
@@ -125,6 +129,15 @@ describe('ViewManager', () => {
     manager.select(ACCOUNT_A);
     manager.setBounds({ x: 10, y: 20, width: 300, height: 400 });
     expect(created[0]?.bounds).toEqual({ x: 10, y: 20, width: 300, height: 400 });
+  });
+
+  it('bounds dijepit ke ukuran area konten jendela', () => {
+    const { manager, created } = setup(15, { width: 1000, height: 800 });
+    manager.select(ACCOUNT_A);
+    manager.setBounds({ x: 264, y: 49, width: 900, height: 900 });
+    expect(created[0]?.bounds).toEqual({ x: 264, y: 49, width: 736, height: 751 });
+    manager.setBounds({ x: -5, y: -5, width: 100, height: 100 });
+    expect(created[0]?.bounds).toEqual({ x: 0, y: 0, width: 100, height: 100 });
   });
 
   it('akun idle dihibernasi dan dipulihkan ke URL terakhir saat dipilih', () => {
