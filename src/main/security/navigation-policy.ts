@@ -11,6 +11,7 @@ export const ALLOWED_VIEW_HOSTS: readonly { host: string; reason: string }[] = [
   { host: 'meta.com', reason: 'Login akun Meta (perlu diverifikasi)' },
   { host: 'www.meta.com', reason: 'Login akun Meta (perlu diverifikasi)' },
   { host: 'accounts.meta.com', reason: 'Login akun Meta (perlu diverifikasi)' },
+  { host: 'auth.meta.com', reason: 'Autentikasi Meta, dilaporkan dari tes login nyata' },
   { host: 'www.facebook.com', reason: 'Login lewat Facebook (perlu diverifikasi)' },
   { host: 'www.instagram.com', reason: 'Login lewat Instagram (perlu diverifikasi)' },
 ];

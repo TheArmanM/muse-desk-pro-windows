@@ -3,6 +3,13 @@
 Semua perubahan penting Muse Deck Pro dicatat di sini.
 Format mengikuti Keep a Changelog; versi mengikuti Semantic Versioning.
 
+## [0.1.2] - 2026-12-15
+
+### Diperbaiki
+
+- Host `auth.meta.com` diizinkan di view; banner host terblokir
+  melaporkannya saat tes login nyata di Windows.
+
 ## [0.1.1] - 2026-12-15
 
 ### Diperbaiki
