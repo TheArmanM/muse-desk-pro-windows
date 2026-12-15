@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+      - name: Lint, typecheck, format
+        run: |
+          npm run lint
+          npm run typecheck
+          npm run format:check
+      - name: Unit and integration tests
+        run: npm run test:coverage
+      - name: Build
+        run: npm run build
+      - name: Electron smoke test (Playwright)
+        run: npm run test:e2e
+      # Penandatanganan aktif otomatis bila secret sertifikat tersedia;
+      # tanpa secret, installer tetap dibangun dan SmartScreen dapat
+      # menampilkan peringatan penerbit tidak dikenal.
+      - name: Package and publish Windows installer
+        run: npx electron-builder --win nsis --x64 --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: muse-deck-pro-release-installer
+          path: |
+            dist/*.exe
+            dist/latest.yml
+          if-no-files-found: error

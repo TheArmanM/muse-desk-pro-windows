@@ -1,0 +1,42 @@
+appId: id.musedeck.pro
+productName: Muse Deck Pro
+asar: true
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**
+  - package.json
+extraResources:
+  - from: build/icon.png
+    to: icon.png
+# Update hanya dari GitHub Releases lewat HTTPS; electron-updater
+# memverifikasi sha512 dari latest.yml sebelum memasang.
+publish:
+  provider: github
+  owner: TheArmanM
+  repo: muse-desk-pro-windows
+asarUnpack:
+  - '**/node_modules/better-sqlite3/**'
+# Fuses diterapkan electron-builder sebelum penandatanganan, sehingga
+# integritas asar dan tanda tangan binary tetap konsisten.
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  loadBrowserProcessSpecificV8Snapshot: false
+  grantFileProtocolExtraPrivileges: false
+win:
+  icon: build/icon.png
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
