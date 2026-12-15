@@ -45,7 +45,7 @@ interface AppStore {
     icon: Account['icon'];
     color: string;
     groupName: string | null;
-  }) => Promise<boolean>;
+  }) => Promise<string | null>;
 }
 
 export const useAppStore = create<AppStore>((set, get) => ({
@@ -102,7 +102,7 @@ export const useAppStore = create<AppStore>((set, get) => ({
       set({ errorMessage: result.error.message });
       return false;
     }
-    await get().selectAccount(result.data.id);
+    set({ activeAccountId: result.data.id });
     return true;
   },
 
@@ -193,11 +193,8 @@ export const useAppStore = create<AppStore>((set, get) => ({
         });
     if (!result.ok) {
       set({ errorMessage: result.error.message });
-      return false;
+      return null;
     }
-    if (!input.id) {
-      await get().selectAccount(result.data.id);
-    }
-    return true;
+    return result.data.id;
   },
 }));

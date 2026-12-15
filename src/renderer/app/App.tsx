@@ -31,15 +31,15 @@ import { MonitorPage } from '@renderer/features/monitor/MonitorPage';
 import { SettingsPage } from '@renderer/features/settings/SettingsPage';
 import { AboutPage } from '@renderer/features/about/AboutPage';
 import {
-  AccountFormDialog,
+  AccountFormPage,
   emptyAccountForm,
   formFromAccount,
   type AccountFormState,
-} from '@renderer/features/agents/AccountFormDialog';
+} from '@renderer/features/agents/AccountFormPage';
 import { applyTheme } from './theme';
 import { useAppStore } from './store';
 
-type Page = 'chat' | 'dashboard' | 'monitor' | 'settings' | 'about';
+type Page = 'chat' | 'dashboard' | 'monitor' | 'settings' | 'about' | 'account-form';
 
 /**
  * Shell utama: sidebar akun (dapat diciutkan, urutan dapat diseret),
@@ -76,7 +76,6 @@ export function App(): React.JSX.Element {
   const [deleteTarget, setDeleteTarget] = useState<Account | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteQuery, setPaletteQuery] = useState('');
-  const [snapshot, setSnapshot] = useState<string | null>(null);
   const [onboardingName, setOnboardingName] = useState('');
   const [onboardingDone, setOnboardingDone] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
@@ -194,19 +193,12 @@ export function App(): React.JSX.Element {
   }, [status, page, sidebarCollapsed]);
 
   const openOverlay = useCallback(async (): Promise<void> => {
-    if (page !== 'chat') {
-      return;
-    }
-    const result = await window.museDeck.setOverlay(true);
-    setSnapshot(result.ok ? result.data.snapshotDataUrl : null);
-  }, [page]);
+    await window.museDeck.setOverlay(true);
+  }, []);
 
   const closeOverlay = useCallback(async (): Promise<void> => {
-    setSnapshot(null);
-    if (page === 'chat') {
-      await window.museDeck.setOverlay(false);
-    }
-  }, [page]);
+    await window.museDeck.setOverlay(false);
+  }, []);
 
   const openAccount = useCallback(
     (accountId: string): void => {
@@ -393,7 +385,10 @@ export function App(): React.JSX.Element {
             type="button"
             aria-label={t('addAccount')}
             title={t('addAccount')}
-            onClick={() => void openOverlay().then(() => setAccountForm(emptyAccountForm()))}
+            onClick={() => {
+              setAccountForm(emptyAccountForm());
+              setPage('account-form');
+            }}
             className="rounded-md bg-[var(--color-accent)] p-1.5 text-white"
           >
             <Plus aria-hidden="true" size={16} />
@@ -476,9 +471,10 @@ export function App(): React.JSX.Element {
                       <div className="flex justify-end gap-0.5 pb-1">
                         <IconAction
                           label={`${t('editAccount')}: ${account.name}`}
-                          onClick={() =>
-                            void openOverlay().then(() => setAccountForm(formFromAccount(account)))
-                          }
+                          onClick={() => {
+                            setAccountForm(formFromAccount(account));
+                            setPage('account-form');
+                          }}
                         >
                           <Pencil size={13} />
                         </IconAction>
@@ -622,18 +618,26 @@ export function App(): React.JSX.Element {
             {page === 'monitor' ? <MonitorPage /> : null}
             {page === 'settings' ? <SettingsPage /> : null}
             {page === 'about' ? <AboutPage /> : null}
+            {page === 'account-form' && accountForm ? (
+              <AccountFormPage
+                form={accountForm}
+                onCancel={() => {
+                  setAccountForm(null);
+                  setPage('dashboard');
+                }}
+                onSaved={(accountId, isNew) => {
+                  setAccountForm(null);
+                  if (isNew) {
+                    openAccount(accountId);
+                  } else {
+                    setPage('dashboard');
+                  }
+                }}
+              />
+            ) : null}
           </div>
         )}
       </section>
-
-      <AccountFormDialog
-        form={accountForm}
-        snapshot={snapshot}
-        onClose={() => {
-          setAccountForm(null);
-          void closeOverlay();
-        }}
-      />
 
       <Dialog.Root
         open={deleteTarget !== null}

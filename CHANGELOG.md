@@ -3,6 +3,16 @@
 Semua perubahan penting Muse Deck Pro dicatat di sini.
 Format mengikuti Keep a Changelog; versi mengikuti Semantic Versioning.
 
+## [0.1.11] - 2026-12-15
+
+### Diperbaiki
+
+- Formulir tambah/edit akun kini halaman sendiri, bukan dialog yang
+  menumpuk di atas halaman lain. Akun baru tidak lagi otomatis dipilih
+  sebelum halaman chat dibuka, sehingga view Muse tidak muncul
+  menutupi dasbor/formulir. Dialog hapus dan palet perintah selalu
+  menyembunyikan view native selama terbuka.
+
 ## [0.1.10] - 2026-12-15
 
 ### Diperbaiki
