@@ -39,6 +39,16 @@ export function createMainWindow(options: MainWindowOptions): BrowserWindow {
     },
   });
 
+  // Zoom shell dikunci di 100%: bounds view native diukur renderer dalam
+  // piksel CSS, jadi zoom shell akan menggeser posisi view. Zoom yang
+  // boleh berubah hanya zoom per akun di dalam view Muse.
+  window.webContents.setZoomFactor(1);
+  window.webContents.setVisualZoomLevelLimits(1, 1);
+  window.webContents.on('zoom-changed', (event) => {
+    event.preventDefault();
+    window.webContents.setZoomFactor(1);
+  });
+
   if (state.isMaximized) {
     window.maximize();
   }

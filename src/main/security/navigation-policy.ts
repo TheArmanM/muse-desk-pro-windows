@@ -6,6 +6,7 @@
  */
 export const ALLOWED_VIEW_HOSTS: readonly { host: string; reason: string }[] = [
   { host: 'muse.ai', reason: 'Aplikasi Muse itu sendiri' },
+  { host: 'www.muse.ai', reason: 'Redirect kanonis aplikasi Muse' },
   { host: 'auth.muse.ai', reason: 'Domain autentikasi Muse (perlu diverifikasi)' },
   { host: 'meta.com', reason: 'Login akun Meta (perlu diverifikasi)' },
   { host: 'www.meta.com', reason: 'Login akun Meta (perlu diverifikasi)' },
@@ -49,7 +50,9 @@ export function decideNavigation(rawUrl: string, homeUrl: string): NavigationDec
     return { action: 'open-external', url: parsed.toString() };
   }
 
-  const isAllowedHost = ALLOWED_VIEW_HOSTS.some((entry) => entry.host === parsed.hostname);
+  const isAllowedHost =
+    ALLOWED_VIEW_HOSTS.some((entry) => entry.host === parsed.hostname) ||
+    parsed.hostname.endsWith('.muse.ai');
   if (isAllowedHost || isHomeHost) {
     return { action: 'allow' };
   }

@@ -22,6 +22,11 @@ describe('decideNavigation', () => {
     expect(decideNavigation('https://www.meta.com/login', home)).toEqual({
       action: 'allow',
     });
+    // Redirect kanonis dan subdomain pihak pertama Muse harus lolos,
+    // kalau tidak view berhenti di halaman putih.
+    expect(decideNavigation('https://www.muse.ai/', home)).toEqual({ action: 'allow' });
+    expect(isRedirectAllowed('https://www.muse.ai/', home)).toBe(true);
+    expect(decideNavigation('https://muse.ai.evil.example/', home).action).toBe('open-external');
   });
 
   it('host lain dibuka eksternal, skema non-http ditolak', () => {

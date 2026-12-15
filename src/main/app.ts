@@ -476,6 +476,11 @@ if (!hasSingleInstanceLock) {
     }
   });
 
+  // Menu bawaan Electron membawa akselerator zoom (Ctrl+plus/minus/0)
+  // yang men-zoom shell dan mengacaukan bounds view native. Aplikasi ini
+  // tidak memakai menu aplikasi; pintasannya ditangani renderer dan view.
+  Menu.setApplicationMenu(null);
+
   void app
     .whenReady()
     .then(start)
