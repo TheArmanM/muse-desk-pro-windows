@@ -167,6 +167,7 @@ export const viewStateSchema = z.strictObject({
   zoomFactor: z.number().min(0.25).max(5),
   host: z.string().nullable(),
   certificateWarning: z.boolean(),
+  blockedHost: z.string().nullable(),
 });
 
 export type ViewState = z.infer<typeof viewStateSchema>;

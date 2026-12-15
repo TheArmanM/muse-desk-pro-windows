@@ -10,6 +10,9 @@ export const ALLOWED_VIEW_HOSTS: readonly { host: string; reason: string }[] = [
   { host: 'auth.muse.ai', reason: 'Domain autentikasi Muse (perlu diverifikasi)' },
   { host: 'meta.com', reason: 'Login akun Meta (perlu diverifikasi)' },
   { host: 'www.meta.com', reason: 'Login akun Meta (perlu diverifikasi)' },
+  { host: 'accounts.meta.com', reason: 'Login akun Meta (perlu diverifikasi)' },
+  { host: 'www.facebook.com', reason: 'Login lewat Facebook (perlu diverifikasi)' },
+  { host: 'www.instagram.com', reason: 'Login lewat Instagram (perlu diverifikasi)' },
 ];
 
 export type NavigationDecision =

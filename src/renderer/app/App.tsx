@@ -182,8 +182,12 @@ export function App(): React.JSX.Element {
     observer.observe(slot);
     window.addEventListener('resize', sendBounds);
     sendBounds();
+    // Transisi lebar sidebar: kirim ulang bounds final setelah transisi
+    // selesai, agar view native tidak tertinggal menutupi sidebar.
+    const settleTimer = window.setTimeout(sendBounds, 300);
     return () => {
       cancelAnimationFrame(frame);
+      window.clearTimeout(settleTimer);
       observer.disconnect();
       window.removeEventListener('resize', sendBounds);
     };
@@ -572,6 +576,11 @@ export function App(): React.JSX.Element {
         {activeViewState?.certificateWarning && page === 'chat' ? (
           <p role="alert" className="border-b border-[var(--color-border)] px-4 py-2 text-sm">
             {t('certificateWarning')}
+          </p>
+        ) : null}
+        {activeViewState?.blockedHost && page === 'chat' ? (
+          <p role="alert" className="border-b border-[var(--color-border)] px-4 py-2 text-sm">
+            {t('blockedHost', { host: activeViewState.blockedHost })}
           </p>
         ) : null}
         {downloadMessage ? (

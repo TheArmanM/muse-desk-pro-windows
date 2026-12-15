@@ -65,6 +65,7 @@ interface ViewEntry {
   zoomFactor: number;
   crashRetries: number;
   certificateWarning: boolean;
+  blockedHost: string | null;
   hibernateTimer: ReturnType<typeof setTimeout> | null;
   crashTimer: ReturnType<typeof setTimeout> | null;
   probeGeneration: number;
@@ -113,6 +114,7 @@ export class ViewManager {
         zoomFactor: this.deps.getZoomFactor(accountId),
         host: null,
         certificateWarning: false,
+        blockedHost: null,
       };
     }
     return this.toState(entry);
@@ -363,6 +365,7 @@ export class ViewManager {
         zoomFactor: this.deps.getZoomFactor(accountId),
         crashRetries: 0,
         certificateWarning: false,
+        blockedHost: null,
         hibernateTimer: null,
         crashTimer: null,
         probeGeneration: 0,
@@ -394,6 +397,12 @@ export class ViewManager {
       const decision = decideNavigation(url, this.deps.homeUrl);
       if (decision.action !== 'allow') {
         (event as { preventDefault: () => void }).preventDefault();
+        entry.blockedHost = hostOf(url);
+        this.deps.logger.warn('Navigasi di luar allowlist ditolak', {
+          accountId: entry.accountId,
+          host: entry.blockedHost,
+        });
+        this.emit(entry);
         if (decision.action === 'open-external') {
           this.deps.openExternal(decision.url);
         }
@@ -403,9 +412,12 @@ export class ViewManager {
     webContents.on('will-redirect', (event, url) => {
       if (typeof url !== 'string' || !isRedirectAllowed(url, this.deps.homeUrl)) {
         (event as { preventDefault: () => void }).preventDefault();
+        entry.blockedHost = typeof url === 'string' ? hostOf(url) : null;
         this.deps.logger.warn('Redirect di luar allowlist ditolak', {
           accountId: entry.accountId,
+          host: entry.blockedHost,
         });
+        this.emit(entry);
       }
     });
 
@@ -416,6 +428,9 @@ export class ViewManager {
 
     webContents.on('did-stop-loading', () => {
       entry.hasLoaded = true;
+      if (hostOf(webContents.getURL()) !== null) {
+        entry.blockedHost = null;
+      }
       const wasWorking = entry.status === 'working';
       if (entry.status === 'loading' || entry.status === 'working') {
         entry.status = 'idle';
@@ -585,6 +600,7 @@ export class ViewManager {
       zoomFactor: entry.zoomFactor,
       host: hostOf(webContents?.getURL() ?? entry.lastUrl),
       certificateWarning: entry.certificateWarning,
+      blockedHost: entry.blockedHost,
     };
   }
 

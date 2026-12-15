@@ -34,6 +34,8 @@ const resources = {
       close: 'Tutup',
       certificateWarning:
         'Sertifikat situs tidak valid dan koneksi ditolak. Periksa jaringan atau VPN Anda.',
+      blockedHost:
+        'Navigasi ke {{host}} diblokir demi keamanan. Jika ini bagian dari login Muse, laporkan host ini.',
       offline: 'Tidak ada koneksi. Periksa jaringan Anda, lalu coba lagi.',
       viewError: 'Halaman gagal dimuat.',
       downloadDone: 'Unduhan selesai: {{filename}}',
@@ -173,6 +175,8 @@ const resources = {
       close: 'Close',
       certificateWarning:
         'The site certificate is invalid and the connection was refused. Check your network or VPN.',
+      blockedHost:
+        'Navigation to {{host}} was blocked for security. If this is part of Muse sign-in, please report this host.',
       offline: 'No connection. Check your network, then try again.',
       viewError: 'The page failed to load.',
       downloadDone: 'Download finished: {{filename}}',

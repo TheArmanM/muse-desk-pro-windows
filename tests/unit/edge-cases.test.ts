@@ -56,6 +56,7 @@ function setupIpc() {
         zoomFactor: 1,
         host: null,
         certificateWarning: false,
+        blockedHost: null,
       }),
       select: vi.fn(() => null),
       setBounds: vi.fn(),
