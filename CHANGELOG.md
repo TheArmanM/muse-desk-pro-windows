@@ -3,6 +3,13 @@
 Semua perubahan penting Muse Deck Pro dicatat di sini.
 Format mengikuti Keep a Changelog; versi mengikuti Semantic Versioning.
 
+## [0.1.7] - 2026-12-15
+
+### Diperbaiki
+
+- Ikon navigasi, tombol tambah akun, dan ikon akun kini rata tengah
+  saat sidebar diciutkan.
+
 ## [0.1.6] - 2026-12-15
 
 ### Diperbaiki

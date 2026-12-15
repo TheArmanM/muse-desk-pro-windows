@@ -373,7 +373,7 @@ export function App(): React.JSX.Element {
               aria-current={page === item.page ? 'page' : undefined}
               title={item.label}
               onClick={() => setPage(item.page)}
-              className={`flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm ${page === item.page ? 'bg-[var(--color-bg)] font-medium' : ''}`}
+              className={`flex w-full items-center rounded-lg py-2 text-sm ${sidebarCollapsed ? 'justify-center px-0' : 'gap-2 px-2'} ${page === item.page ? 'bg-[var(--color-bg)] font-medium' : ''}`}
             >
               <span aria-hidden="true">{item.icon}</span>
               {!sidebarCollapsed ? item.label : null}
@@ -381,7 +381,9 @@ export function App(): React.JSX.Element {
           ))}
         </nav>
 
-        <div className="flex items-center justify-between px-3 pt-2">
+        <div
+          className={`flex items-center px-3 pt-2 ${sidebarCollapsed ? 'justify-center' : 'justify-between'}`}
+        >
           {!sidebarCollapsed ? (
             <h2 className="text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)]">
               {t('accounts')}
@@ -447,7 +449,7 @@ export function App(): React.JSX.Element {
                         onClick={() => openAccount(account.id)}
                         aria-current={isActive ? 'true' : undefined}
                         title={`${account.name} (${(settings?.switchAccountModifier ?? 'ctrl') === 'ctrl' ? 'Ctrl' : 'Alt'}+${index + 1})`}
-                        className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-1.5 text-left text-sm"
+                        className={`flex min-w-0 flex-1 items-center rounded-md py-1.5 text-sm ${sidebarCollapsed ? 'justify-center px-0' : 'gap-2 px-1 text-left'}`}
                       >
                         <AccountIcon icon={account.icon} color={account.color} size={16} />
                         {!sidebarCollapsed ? (
