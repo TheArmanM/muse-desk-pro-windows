@@ -3,6 +3,14 @@
 Semua perubahan penting Muse Deck Pro dicatat di sini.
 Format mengikuti Keep a Changelog; versi mengikuti Semantic Versioning.
 
+## [0.1.8] - 2026-12-15
+
+### Diperbaiki
+
+- Timeout tes Vitest dinaikkan ke 20 detik; tes cadangan pre-migrate
+  pernah timeout 5 detik di runner Windows dan menggagalkan rilis
+  0.1.5-0.1.7.
+
 ## [0.1.7] - 2026-12-15
 
 ### Diperbaiki
