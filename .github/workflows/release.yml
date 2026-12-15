@@ -35,12 +35,19 @@ jobs:
       # Penandatanganan aktif otomatis bila secret sertifikat tersedia;
       # tanpa secret, installer tetap dibangun dan SmartScreen dapat
       # menampilkan peringatan penerbit tidak dikenal.
-      - name: Package and publish Windows installer
-        run: npx electron-builder --win nsis --x64 --publish always
+      # electron-builder --publish always berlomba membuat dua rilis
+      # duplikat dan kehilangan aset; unggah dilakukan satu langkah gh.
+      - name: Package Windows installer
+        run: npx electron-builder --win nsis --x64 --publish never
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+      - name: Publish GitHub release
+        shell: bash
+        run: |
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes dist/*.exe dist/*.exe.blockmap dist/latest.yml
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:

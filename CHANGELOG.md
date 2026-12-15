@@ -3,6 +3,14 @@
 Semua perubahan penting Muse Deck Pro dicatat di sini.
 Format mengikuti Keep a Changelog; versi mengikuti Semantic Versioning.
 
+## [0.1.3] - 2026-12-15
+
+### Diperbaiki
+
+- Workflow rilis mengunggah aset dalam satu langkah `gh release create`;
+  unggahan paralel electron-builder membuat rilis duplikat dan
+  kehilangan installer/`latest.yml` pada v0.1.2.
+
 ## [0.1.2] - 2026-12-15
 
 ### Diperbaiki
