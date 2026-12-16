@@ -10,16 +10,13 @@ import {
   Info,
   Layers,
   LayoutDashboard,
-  LogOut,
   MessagesSquare,
-  Moon,
   PanelLeftClose,
   PanelLeftOpen,
   Pencil,
   Plus,
   RotateCw,
   Settings as SettingsIcon,
-  Trash2,
   TriangleAlert,
   ZoomIn,
   ZoomOut,
@@ -73,7 +70,6 @@ export function App(): React.JSX.Element {
   const [collapsed, setCollapsed] = useState(false);
   const [narrow, setNarrow] = useState(false);
   const [accountForm, setAccountForm] = useState<AccountFormState | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<Account | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteQuery, setPaletteQuery] = useState('');
   const [onboardingName, setOnboardingName] = useState('');
@@ -478,24 +474,6 @@ export function App(): React.JSX.Element {
                         >
                           <Pencil size={13} />
                         </IconAction>
-                        <IconAction
-                          label={`${t('hibernate')}: ${account.name}`}
-                          onClick={() => void window.museDeck.hibernateView(account.id)}
-                        >
-                          <Moon size={13} />
-                        </IconAction>
-                        <IconAction
-                          label={`${t('clearSession')}: ${account.name}`}
-                          onClick={() => void clearSession(account.id)}
-                        >
-                          <LogOut size={13} />
-                        </IconAction>
-                        <IconAction
-                          label={`${t('deleteAccount')}: ${account.name}`}
-                          onClick={() => void openOverlay().then(() => setDeleteTarget(account))}
-                        >
-                          <Trash2 size={13} />
-                        </IconAction>
                       </div>
                     ) : null}
                   </div>
@@ -625,6 +603,19 @@ export function App(): React.JSX.Element {
                   setAccountForm(null);
                   setPage('dashboard');
                 }}
+                onHibernate={(accountId) => void window.museDeck.hibernateView(accountId)}
+                onClearSession={(accountId) => {
+                  void clearSession(accountId).then(() => {
+                    setAccountForm(null);
+                    openAccount(accountId);
+                  });
+                }}
+                onDelete={(accountId) => {
+                  void deleteAccount(accountId).then(() => {
+                    setAccountForm(null);
+                    setPage('dashboard');
+                  });
+                }}
                 onSaved={(accountId, isNew) => {
                   setAccountForm(null);
                   if (isNew) {
@@ -638,50 +629,6 @@ export function App(): React.JSX.Element {
           </div>
         )}
       </section>
-
-      <Dialog.Root
-        open={deleteTarget !== null}
-        onOpenChange={(open) => {
-          if (!open) {
-            setDeleteTarget(null);
-            void closeOverlay();
-          }
-        }}
-      >
-        <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 bg-black/40" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 w-[min(92vw,24rem)] -translate-x-1/2 -translate-y-1/2 rounded-[var(--radius-card)] bg-[var(--color-surface)] p-6 shadow-xl">
-            <Dialog.Title className="text-lg font-semibold">{t('deleteConfirmTitle')}</Dialog.Title>
-            <Dialog.Description className="mt-2 text-sm text-[var(--color-muted)]">
-              {deleteTarget ? t('confirmDelete', { name: deleteTarget.name }) : ''}
-            </Dialog.Description>
-            <div className="mt-4 flex justify-end gap-2">
-              <Dialog.Close asChild>
-                <button
-                  type="button"
-                  className="rounded-lg border border-[var(--color-border)] px-4 py-2 text-sm"
-                >
-                  {t('cancel')}
-                </button>
-              </Dialog.Close>
-              <button
-                type="button"
-                autoFocus
-                onClick={() => {
-                  if (deleteTarget) {
-                    void deleteAccount(deleteTarget.id);
-                  }
-                  setDeleteTarget(null);
-                  void closeOverlay();
-                }}
-                className="rounded-lg bg-[var(--color-danger)] px-4 py-2 text-sm font-medium text-white"
-              >
-                {t('deleteAccount')}
-              </button>
-            </div>
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
 
       <Dialog.Root
         open={paletteOpen}

@@ -27,7 +27,13 @@ const resources = {
       clearSession: 'Keluarkan sesi',
       deleteAccount: 'Hapus akun',
       confirmDelete: 'Hapus akun "{{name}}" beserta sesi loginnya?',
-      overlay: 'Overlay',
+      accountActions: 'Aksi akun',
+      hibernateDescription:
+        'Tutup halaman akun ini untuk menghemat memori. Sesi login tetap tersimpan.',
+      clearSessionDescription:
+        'Hapus sesi login akun ini. Anda harus login lagi di halaman resmi Muse.',
+      confirmClearSession: 'Keluarkan sesi akun ini? Anda harus login lagi.',
+      deleteAccountDescription: 'Hapus akun ini beserta sesi loginnya dari aplikasi.',
       overlayTitle: 'Overlay di atas view',
       overlayDescription:
         'View native diganti snapshot selama overlay terbuka, sehingga dialog dapat tampil di atasnya.',
@@ -168,7 +174,12 @@ const resources = {
       clearSession: 'Sign out session',
       deleteAccount: 'Delete account',
       confirmDelete: 'Delete account "{{name}}" and its login session?',
-      overlay: 'Overlay',
+      accountActions: 'Account actions',
+      hibernateDescription: 'Close this account page to save memory. The login session is kept.',
+      clearSessionDescription:
+        'Remove this account login session. You will need to sign in again on the official Muse page.',
+      confirmClearSession: 'Sign out this account session? You will need to sign in again.',
+      deleteAccountDescription: 'Delete this account and its login session from the app.',
       overlayTitle: 'Overlay above the view',
       overlayDescription:
         'The native view is replaced by a snapshot while the overlay is open, so dialogs can appear above it.',

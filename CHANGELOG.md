@@ -3,6 +3,22 @@
 Semua perubahan penting Muse Deck Pro dicatat di sini.
 Format mengikuti Keep a Changelog; versi mengikuti Semantic Versioning.
 
+## [0.1.13] - 2026-12-16
+
+### Diubah
+
+- Sidebar akun kini hanya menampilkan nama, status, pintasan, dan tombol
+  edit. Aksi jarang (hibernasi manual, keluarkan sesi, hapus akun)
+  dipindahkan ke bagian "Aksi akun" di halaman edit dengan label dan
+  penjelasan yang jelas; keluarkan sesi dan hapus meminta konfirmasi.
+
+## [0.1.12] - 2026-12-15
+
+### Diperbaiki
+
+- Host pelacak iklan yang dikenal (DoubleClick dan sejenisnya) diblokir
+  diam-diam tanpa banner dan tanpa dibuka di browser eksternal.
+
 ## [0.1.11] - 2026-12-15
 
 ### Diperbaiki
