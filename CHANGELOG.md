@@ -3,6 +3,14 @@
 Semua perubahan penting Muse Deck Pro dicatat di sini.
 Format mengikuti Keep a Changelog; versi mengikuti Semantic Versioning.
 
+## [0.1.14] - 2026-12-17
+
+### Diperbaiki
+
+- Notifikasi "Unduhan selesai/gagal" kini hilang sendiri setelah
+  8 detik dan memiliki tombol tutup (X); sebelumnya banner tersebut
+  menetap di atas halaman sampai aplikasi ditutup.
+
 ## [0.1.13] - 2026-12-16
 
 ### Diubah
