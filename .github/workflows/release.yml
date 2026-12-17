@@ -45,7 +45,14 @@ jobs:
       - name: Publish GitHub release
         shell: bash
         run: |
-          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes dist/*.exe dist/*.exe.blockmap dist/latest.yml
+          # Idempoten: bila rilis sudah dibuat manual dari web GitHub
+          # (tag dibuat bersama rilis), unggah aset ke rilis itu;
+          # bila belum ada, buat rilis baru beserta asetnya.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/*.exe dist/*.exe.blockmap dist/latest.yml --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes dist/*.exe dist/*.exe.blockmap dist/latest.yml
+          fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Upload installer artifact
