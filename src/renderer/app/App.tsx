@@ -18,6 +18,7 @@ import {
   RotateCw,
   Settings as SettingsIcon,
   TriangleAlert,
+  X,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
@@ -84,6 +85,16 @@ export function App(): React.JSX.Element {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // Notifikasi unduhan bersifat sementara: hilang sendiri setelah
+  // beberapa detik, dan dapat ditutup manual lewat tombol X.
+  useEffect(() => {
+    if (!downloadMessage) {
+      return;
+    }
+    const timer = setTimeout(() => setDownloadMessage(null), 8000);
+    return () => clearTimeout(timer);
+  }, [downloadMessage, setDownloadMessage]);
 
   useEffect(() => {
     if (settings) {
@@ -564,8 +575,20 @@ export function App(): React.JSX.Element {
           </p>
         ) : null}
         {downloadMessage ? (
-          <p role="status" className="border-b border-[var(--color-border)] px-4 py-2 text-sm">
-            {downloadMessage}
+          <p
+            role="status"
+            className="flex items-center gap-2 border-b border-[var(--color-border)] px-4 py-2 text-sm"
+          >
+            <span className="min-w-0 flex-1">{downloadMessage}</span>
+            <button
+              type="button"
+              aria-label={t('close')}
+              title={t('close')}
+              onClick={() => setDownloadMessage(null)}
+              className="shrink-0 rounded-md p-1 text-[var(--color-muted)] hover:text-[var(--color-text)]"
+            >
+              <X aria-hidden="true" size={16} />
+            </button>
           </p>
         ) : null}
         {page === 'chat' &&
