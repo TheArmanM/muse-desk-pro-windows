@@ -12,7 +12,9 @@ const ACCOUNT_B = '00000000-0000-4000-8000-000000000002';
 interface FakeView extends ManagedView {
   listeners: Map<string, ViewEventListener>;
   emit: (event: string, ...args: unknown[]) => void;
-  windowOpenHandler: ((details: { url: string }) => { action: 'deny' }) | null;
+  windowOpenHandler:
+    | ((details: { url: string }) => { action: string; overrideBrowserWindowOptions?: unknown })
+    | null;
   visible: boolean;
   bounds: unknown;
   closed: boolean;
@@ -203,10 +205,53 @@ describe('ViewManager', () => {
     );
     expect(preventRedirect).toHaveBeenCalled();
 
-    expect(view.windowOpenHandler?.({ url: 'https://contoh.example/' })).toEqual({
-      action: 'deny',
+    const popup = view.windowOpenHandler?.({ url: 'https://accounts.google.com/oauth' });
+    expect(popup?.action).toBe('allow');
+    expect(popup?.overrideBrowserWindowOptions).toMatchObject({
+      webPreferences: {
+        partition: `persist:acc-${ACCOUNT_A}`,
+        contextIsolation: true,
+        sandbox: true,
+        nodeIntegration: false,
+      },
     });
+    expect(openExternal).toHaveBeenCalledTimes(1);
+  });
+
+  it('popup konektor dijaga: tanpa popup turunan, navigasi hanya https', () => {
+    const { manager, created, openExternal } = setup();
+    manager.select(ACCOUNT_A);
+    const view = created[0]!;
+    const childListeners = new Map<string, (event: unknown, ...args: unknown[]) => void>();
+    let childOpenHandler = null as ((details: { url: string }) => { action: string }) | null;
+    view.listeners.get('did-create-window')?.(
+      {},
+      {
+        webContents: {
+          setWindowOpenHandler: (handler: typeof childOpenHandler) => {
+            childOpenHandler = handler;
+          },
+          on: (event: string, listener: (event: unknown, ...args: unknown[]) => void) => {
+            childListeners.set(event, listener);
+          },
+        },
+      },
+    );
+    expect(childOpenHandler?.({ url: 'https://contoh.example/' })).toEqual({ action: 'deny' });
     expect(openExternal).toHaveBeenCalledWith('https://contoh.example/');
+    expect(childOpenHandler?.({ url: 'file:///etc/passwd' })).toEqual({ action: 'deny' });
+
+    const prevent = vi.fn();
+    childListeners.get('will-navigate')?.({ preventDefault: prevent }, 'http://contoh.example/');
+    expect(prevent).toHaveBeenCalled();
+    const allow = vi.fn();
+    childListeners.get('will-redirect')?.(
+      { preventDefault: allow },
+      'https://accounts.google.com/',
+    );
+    expect(allow).not.toHaveBeenCalled();
+    // Jendela anak tanpa webContents tidak membuat error.
+    view.listeners.get('did-create-window')?.({}, {});
   });
 
   it('pelacak dikenal diblokir diam-diam tanpa banner dan tanpa browser eksternal', () => {

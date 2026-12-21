@@ -1,10 +1,31 @@
 import type { ViewBounds, ViewState, ViewStatus } from '@shared/schemas';
-import { decideNavigation, isRedirectAllowed } from '@main/security/navigation-policy';
+import {
+  decideNavigation,
+  decideWindowOpen,
+  isPopupNavigationAllowed,
+  isRedirectAllowed,
+} from '@main/security/navigation-policy';
 import type { Logger } from '@main/logging/logger';
 import { buildProbeScript, parseProbeResult } from '@main/services/usage/probe-script';
 import type { ProbeResult } from '@main/services/usage/probe-config';
 
 export type ViewEventListener = (event: unknown, ...args: unknown[]) => void;
+
+export interface WindowOpenResult {
+  action: 'allow' | 'deny';
+  overrideBrowserWindowOptions?: {
+    width: number;
+    height: number;
+    autoHideMenuBar: boolean;
+    webPreferences: {
+      partition: string;
+      contextIsolation: boolean;
+      sandbox: boolean;
+      nodeIntegration: boolean;
+      webSecurity: boolean;
+    };
+  };
+}
 
 /** Bagian Electron WebContents yang dipakai ViewManager. */
 export interface ManagedWebContents {
@@ -22,7 +43,7 @@ export interface ManagedWebContents {
     goBack(): void;
     goForward(): void;
   };
-  setWindowOpenHandler(handler: (details: { url: string }) => { action: 'deny' }): void;
+  setWindowOpenHandler(handler: (details: { url: string }) => WindowOpenResult): void;
   on(event: string, listener: ViewEventListener): void;
 }
 
@@ -49,6 +70,8 @@ export interface ViewManagerDependencies {
   emitState: (state: ViewState) => void;
   emitShortcutSwitchAccount: (index: number) => void;
   openExternal: (url: string) => void;
+  /** Nama partisi sesi akun, untuk popup konektor dengan sesi yang sama. */
+  getPartition?: (accountId: string) => string;
   /** Hasil probe status/pemakaian; hanya angka dan status. */
   onProbeResult?: (accountId: string, result: ProbeResult, status: ViewStatus) => void;
   /** Akun selesai bekerja (working -> idle). */
@@ -393,13 +416,59 @@ export class ViewManager {
     this.deps.host.addChildView(view);
 
     webContents.setWindowOpenHandler(({ url }) => {
-      const decision = decideNavigation(url, this.deps.homeUrl);
-      if (decision.action === 'allow') {
-        void webContents.loadURL(url);
-      } else if (decision.action === 'open-external') {
+      const decision = decideWindowOpen(url);
+      if (decision.action === 'allow-popup') {
+        // Popup konektor/OAuth: jendela anak dengan sesi akun yang sama,
+        // tanpa preload/Node, agar alur opener halaman Muse berfungsi.
+        return {
+          action: 'allow',
+          overrideBrowserWindowOptions: {
+            width: 560,
+            height: 720,
+            autoHideMenuBar: true,
+            webPreferences: {
+              partition:
+                this.deps.getPartition?.(entry.accountId) ?? `persist:acc-${entry.accountId}`,
+              contextIsolation: true,
+              sandbox: true,
+              nodeIntegration: false,
+              webSecurity: true,
+            },
+          },
+        };
+      }
+      if (decision.action === 'open-external') {
         this.deps.openExternal(decision.url);
       }
       return { action: 'deny' };
+    });
+
+    webContents.on('did-create-window', (_event, childWindow) => {
+      const child = childWindow as {
+        webContents?: {
+          setWindowOpenHandler: (handler: (details: { url: string }) => WindowOpenResult) => void;
+          on: (event: string, listener: ViewEventListener) => void;
+        };
+      };
+      const childContents = child.webContents;
+      if (!childContents) {
+        return;
+      }
+      // Popup tidak boleh membuka popup lagi atau keluar dari https.
+      childContents.setWindowOpenHandler(({ url }) => {
+        const decision = decideWindowOpen(url);
+        if (decision.action === 'open-external' || decision.action === 'allow-popup') {
+          this.deps.openExternal(url);
+        }
+        return { action: 'deny' };
+      });
+      const guardPopupNavigation: ViewEventListener = (event, url) => {
+        if (typeof url !== 'string' || !isPopupNavigationAllowed(url)) {
+          (event as { preventDefault: () => void }).preventDefault();
+        }
+      };
+      childContents.on('will-navigate', guardPopupNavigation);
+      childContents.on('will-redirect', guardPopupNavigation);
     });
 
     webContents.on('will-navigate', (event, url) => {

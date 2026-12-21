@@ -3,6 +3,16 @@
 Semua perubahan penting Muse Deck Pro dicatat di sini.
 Format mengikuti Keep a Changelog; versi mengikuti Semantic Versioning.
 
+## [0.1.15] - 2026-12-21
+
+### Diperbaiki
+
+- Popup konektor/OAuth (mis. hubungkan Gmail) kini dibuka sebagai
+  jendela anak dengan sesi akun yang sama dan preferensi aman, bukan
+  ditolak sebagai pop-up terblokir. Popup hanya boleh navigasi https,
+  host pelacak tetap diblokir diam-diam, dan popup tidak bisa membuka
+  popup lagi.
+
 ## [0.1.14] - 2026-12-17
 
 ### Diperbaiki

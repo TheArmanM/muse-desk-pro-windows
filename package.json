@@ -57,7 +57,7 @@
     "test:e2e": "playwright test"
   },
   "type": "module",
-  "version": "0.1.14",
+  "version": "0.1.15",
   "overrides": {
     "tar": "8.1.8",
     "node-gyp": "13.2.0"

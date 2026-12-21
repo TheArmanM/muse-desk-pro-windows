@@ -99,3 +99,45 @@ export function decideNavigation(rawUrl: string, homeUrl: string): NavigationDec
 export function isRedirectAllowed(rawUrl: string, homeUrl: string): boolean {
   return decideNavigation(rawUrl, homeUrl).action === 'allow';
 }
+
+export type WindowOpenDecision =
+  | { action: 'allow-popup' }
+  | { action: 'open-external'; url: string }
+  | { action: 'deny' }
+  | { action: 'deny-silent' };
+
+/**
+ * Keputusan window.open dari halaman Muse. Alur konektor/OAuth membuka
+ * jendela popup dan menunggu hasilnya lewat opener, jadi popup https
+ * harus benar-benar dibuka (dengan sesi akun yang sama dan preferensi
+ * aman), bukan ditolak atau dialihkan ke browser sistem. Host pelacak
+ * tetap diblokir diam-diam, http dibuka eksternal, skema lain ditolak.
+ */
+export function decideWindowOpen(rawUrl: string): WindowOpenDecision {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return { action: 'deny' };
+  }
+  if (isKnownTrackerHost(parsed.hostname)) {
+    return { action: 'deny-silent' };
+  }
+  if (parsed.protocol === 'https:') {
+    return { action: 'allow-popup' };
+  }
+  if (parsed.protocol === 'http:') {
+    return { action: 'open-external', url: parsed.toString() };
+  }
+  return { action: 'deny' };
+}
+
+/** Navigasi di dalam popup konektor: hanya https, pelacak ditolak. */
+export function isPopupNavigationAllowed(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    return parsed.protocol === 'https:' && !isKnownTrackerHost(parsed.hostname);
+  } catch {
+    return false;
+  }
+}

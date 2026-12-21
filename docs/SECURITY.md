@@ -50,6 +50,13 @@ dan kehilangan data akun karena file rusak.
 - Skema selain https ditolak di dalam view (http hanya untuk fixture
   loopback saat tes). Tautan http/https di luar allowlist dibuka lewat
   browser sistem, tidak dimuat di view akun.
+- Pengecualian: `window.open` https dari halaman Muse (alur
+  konektor/OAuth yang menunggu hasil lewat opener) dibuka sebagai
+  jendela popup anak dengan partisi sesi akun yang sama,
+  `contextIsolation`/`sandbox` aktif, tanpa preload dan tanpa Node.
+  Popup hanya boleh navigasi/redirect https, host pelacak dikenal
+  tetap diblokir diam-diam, dan popup tidak dapat membuka popup lagi
+  (tautan berikutnya dibuka di browser sistem).
 - `certificate-error` selalu ditolak dan ditandai sebagai peringatan di
   state view.
 - Unduhan disimpan ke folder Downloads dengan nama yang disanitasi dan

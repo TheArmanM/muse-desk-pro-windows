@@ -293,6 +293,7 @@ async function start(): Promise<void> {
       }) as unknown as ManagedView;
     },
     homeUrl,
+    getPartition: (accountId) => partitionNameForAccount(accountId),
     getContentSize: () => {
       if (!mainWindow || mainWindow.isDestroyed()) {
         return null;

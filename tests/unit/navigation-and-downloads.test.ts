@@ -3,13 +3,43 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { noopLogger } from '@main/logging/logger';
-import { decideNavigation, isRedirectAllowed } from '@main/security/navigation-policy';
+import {
+  decideNavigation,
+  decideWindowOpen,
+  isPopupNavigationAllowed,
+  isRedirectAllowed,
+} from '@main/security/navigation-policy';
 import {
   DownloadsService,
   sanitizeFilename,
   uniqueDownloadPath,
   type DownloadItemLike,
 } from '@main/services/downloads-service';
+
+describe('decideWindowOpen', () => {
+  it('popup https konektor/OAuth diizinkan, pelacak dan skema lain ditolak', () => {
+    expect(decideWindowOpen('https://accounts.google.com/oauth')).toEqual({
+      action: 'allow-popup',
+    });
+    expect(decideWindowOpen('https://muse.ai/connectors/connect/gmail')).toEqual({
+      action: 'allow-popup',
+    });
+    expect(decideWindowOpen('https://12919106.fls.doubleclick.net/x')).toEqual({
+      action: 'deny-silent',
+    });
+    expect(decideWindowOpen('http://contoh.example/').action).toBe('open-external');
+    expect(decideWindowOpen('file:///etc/passwd')).toEqual({ action: 'deny' });
+    expect(decideWindowOpen('::rusak')).toEqual({ action: 'deny' });
+  });
+
+  it('navigasi popup hanya https non-pelacak', () => {
+    expect(isPopupNavigationAllowed('https://accounts.google.com/signin')).toBe(true);
+    expect(isPopupNavigationAllowed('https://muse.ai/connectors/callback')).toBe(true);
+    expect(isPopupNavigationAllowed('http://accounts.google.com/')).toBe(false);
+    expect(isPopupNavigationAllowed('https://www.google-analytics.com/collect')).toBe(false);
+    expect(isPopupNavigationAllowed('::rusak')).toBe(false);
+  });
+});
 
 describe('decideNavigation', () => {
   const home = 'https://muse.ai';
