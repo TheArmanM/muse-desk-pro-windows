@@ -14,7 +14,7 @@
   },
   "description": "Switcher multi-akun Muse untuk Windows dengan sesi Chromium terpisah per akun.",
   "devDependencies": {
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/vite": "4.3.5",
     "@types/better-sqlite3": "9.6.0",
     "@types/node": "24.19.5",
